@@ -22,6 +22,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _pwCtrl.dispose();
+    _api.dispose();
     super.dispose();
   }
 
