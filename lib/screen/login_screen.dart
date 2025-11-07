@@ -5,6 +5,7 @@ import 'main_screen.dart';
 import 'sign_up_screen.dart';
 
 
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -166,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const SignUpScreen(),
+                              builder: (context) => const FindAccountScreen(),
                             ),
                           );
                         },
@@ -180,12 +181,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const FindAccountScreen(),
+                              builder: (context) => const SignUpScreen(),
                             ),
                           );
                         },
                         child: const Text(
-                          "아직 회원이 아니신가요? 회원가입",
+                          '아직 회원이 아니신가요? 회원가입',
                           style: TextStyle(color: Color(0xFF7AA500)),
                         ),
                       ),

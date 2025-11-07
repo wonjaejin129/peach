@@ -1,111 +1,41 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+ import 'dart:convert';
+ import 'package:http/http.dart' as http;
 
-class ApiService {
+ class ApiService {
+   static const String _baseUrl = 'http://YOUR_PC_IP_ADDRESS:3001/api/';
 
-  ApiService({String? baseUrl, http.Client? httpClient})
-      : baseUrl = baseUrl ?? _defaultBaseUrl,
-        _client = httpClient ?? http.Client();
+   // 로그인 함수
+   static Future<void> login(String email, String password) async {
+     final url = Uri.parse('${_baseUrl}login');
 
-  // 에뮬레이터면 10.0.2.2, 실기기면 서버 PC의 LAN IP로 교체
-  static const String _defaultBaseUrl = 'http://10.0.2.2:3001';
+    try {
+       final response = await http.post(
+         url,
+         headers: {
+          'Content-Type': 'application/json',
+         },
+         body: jsonEncode({
+           'email': email,
+           'password': password,
+         }),
+       );
 
-  final String baseUrl;
-  final http.Client _client;
-
-  Uri _uri(String path) => Uri.parse('$baseUrl$path');
-
-  Future<Map<String, dynamic>> _postJson(
-      String path,
-      Map<String, dynamic> payload,
-      ) async {
-    final response = await _client.post(
-      _uri(path),
-      headers: const {'Content-Type': 'application/json'},
-      body: jsonEncode(payload),
-    );
-
-    return _wrapResponse(response);
-  }
-
-  Map<String, dynamic> _wrapResponse(http.Response response) {
-    final dynamic decoded = response.body.isEmpty ? null : jsonDecode(response.body);
-    final Map<String, dynamic> data = decoded is Map<String, dynamic>
-        ? decoded
-        : decoded == null
-        ? <String, dynamic>{}
-        : {'data': decoded};
-
-    return {
-      'ok': response.statusCode >= 200 && response.statusCode < 300,
-      ...data,
-    };
-  }
-
-  Future<Map<String, dynamic>> signUp({
-    required String email,
-    required String name,
-    required String password,
-
-        }) {
-  return _postJson(
-  '/api/signup',
-  {
-  'email': email.trim(),
-  'name': name.trim(),
-  'password': password,
-  },
-  );
-
-  }
-
-  Future<Map<String, dynamic>> login({
-    required String email,
-    required String password,
-
-        }) {
-  return _postJson(
-  '/api/login',
-  {
-  'email': email.trim(),
-  'password': password,
-  },
-  );
-  }
-
-  Future<Map<String, dynamic>> loginWithCredentials({
-    required String email,
-    required String password,
-  }) {
-    return login(email: email, password: password);
-  }
-
-  Future<Map<String, dynamic>> findId({
-    required String name,
-    required String phone,
-  }) {
-    return _postJson(
-      '/api/find-id',
-      {
-        'name': name.trim(),
-        'phone': phone.trim(),
-      },
-    );
-
-  }
-
-  Future<Map<String, dynamic>> resetPassword({
-    required String email,
-  }) {
-    return _postJson(
-      '/api/reset-password',
-      {
-        'email': email.trim(),
-      },
-    );
-  }
-
-  void dispose() {
-    _client.close();
-  }
-}
+       if (response.statusCode == 200) {
+         // 성공적으로 응답을 받았을 때
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true) {
+           print('로그인 성공!');
+           print('사용자 정보: ${responseData['user']}');
+         } else {
+           print('로그인 실패: ${responseData['message']}');
+         }
+      } else {
+        // 서버가 에러 응답을 보냈을 때
+         print('서버 에러: ${response.statusCode}');
+       }
+     } catch (e) {
+       // 네트워크 요청 자체가 실패했을 때
+       print('네트워크 요청 실패: $e');
+     }
+   }
+ }
